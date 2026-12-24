@@ -12,7 +12,11 @@ def _token_from_header(conn: HTTPConnection) -> str | None:
 
 def _decode(token: str, settings: Settings) -> int:
     payload = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_alg])
-    return int(payload["sub"])
+    # SimpleJWT: sub (по умолчанию) или user_id (если USER_ID_CLAIM переопределён)
+    uid = payload.get("sub") or payload.get("user_id")
+    if uid is None:
+        raise ValueError
+    return int(uid)
 
 
 async def rest_user(conn: HTTPConnection) -> int:
